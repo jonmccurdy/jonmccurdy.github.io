@@ -1,0 +1,12 @@
+---
+title: "Math Genealogy"
+format:
+  html:
+    lightbox: true
+---
+
+Below is a copy of my mathematical genealogy. Much like a family tree, it maps out my advisor, their advisor, and so on. The yellow boxes are people of particular importance while the red star indicates the farthest back we can go on that particular branch. Not all people listed are mathematicians, as we transition from math to philosophy/religion to medicine/astronomy/law and eventually back to statistics.
+
+::: {style="text-align: center;"}
+![(click to zoom)](images/Math genealogy.png){.lightbox width="100%" fig-align="center"}
+:::

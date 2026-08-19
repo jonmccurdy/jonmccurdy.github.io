@@ -1,0 +1,41 @@
+---
+title: "Course Material"
+---
+
+The following books and course notes are designed to give students a foundational understanding of the material. Some topics are intentionally simplified and certain details are omitted so that the focus can remain on developing the core concepts and skills.
+
+```{=html}
+<div class="book-grid">
+
+  <a href="https://jonmccurdy.github.io/Introduction-to-Data-Science/"
+     class="book-card">
+    <img src="images/Data-200-cover.png"
+         alt="Introduction to Data Science">
+    <div class="book-card-text">
+      <h3>Introduction to Data Science</h3>
+      <p>Programming, data exploration, probability, and statistical inference in R.</p>
+    </div>
+  </a>
+
+  <a href="https://jonmccurdy.github.io/Exploratory-Data-Analysis/"
+     class="book-card">
+    <img src="images/Data-210-cover.png"
+         alt="Exploratory Data Analysis">
+    <div class="book-card-text">
+      <h3>Exploratory Data Analysis</h3>
+      <p>Data wrangling, visualization, inference, and exploratory methods in R.</p>
+    </div>
+  </a>
+
+  <a href="https://jonmccurdy.github.io/Machine-Learning/"
+     class="book-card">
+    <img src="images/Data-220-cover.png"
+         alt="Machine Learning">
+    <div class="book-card-text">
+      <h3>Machine Learning</h3>
+      <p>Regression, classification, model selection, and machine learning methods in R.</p>
+    </div>
+  </a>
+
+</div>
+```

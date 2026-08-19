@@ -1,0 +1,223 @@
+---
+title: "People from Academia"
+page-layout: full
+---
+
+Below are some of the people I have encountered in academia over the years:
+
+```{=html}
+<div id="peopleCarousel" class="carousel slide">
+
+  <!-- Large Images -->
+  <div class="carousel-inner">
+
+    <div class="carousel-item active">
+      <img src="images/Lih-Yuan-Deng.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Dr. Lih-Yuan Deng and Myself">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Dr. Lih-Yuan Deng and Myself</h5>
+        <p>August 2023</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Department-SPARC.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Department SPARC Photo">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Department SPARC Photo</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Joey-Jacobs-Graduation.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Joey Jacobs at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Joey Jacobs at Graduation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Luke-Papayoanou.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Luke Papayoanou at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Luke Papayoanou at Graduation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Patrick-Haigh-Julie-Barton.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Patrick Haigh and Julie Barton at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Patrick Haigh and Julie Barton at Graduation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Akarsh-Gaonkar.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Akarsh Gaonkar">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Akarsh Gaonkar</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Anthony-Zaccaria-John-Marinelli.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Anthony Zaccaria and John Marinelli at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Anthony Zaccaria and John Marinelli at Graduation</h5>
+        <p>Spring 2025</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Sean-Blough.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Sean Blough at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Sean Blough at Graduation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Joey-Jacobs-Honor-Presentation.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Joey Jacobs' Honor Presentation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Joey Jacobs' Honor Presentation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Cassidi-Parks.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Cassidi Parks at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Cassidi Parks at Graduation</h5>
+        <p>Spring 2025</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Sreeja-Gali-2025.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Sreeja Gali at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Sreeja Gali at Graduation</h5>
+        <p>Spring 2025</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Madison-Garcia.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Madison Garcia at Graduation">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Madison Garcia at Graduation</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Maisy.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Maisy">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Maisy (one of my favorite students)</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Luke-Papayoanou-Tree.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Luke Papayoanou at the Math Tree">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Luke Papayoanou at the Math Tree</h5>
+        <p>Spring 2026</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Joey-Jacobs-CCSCE.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Joey Jacobs at CCSC-E">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Joey Jacobs at CCSC-E</h5>
+        <p>Fall 2024</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Jacob-Hummer-SPARC.jpg"
+           class="d-block mx-auto people-slide"
+           alt="Jacob Hummer at SPARC">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Jacob Hummer at SPARC</h5>
+        <p>Spring 2025</p>
+      </div>
+    </div>
+
+    <div class="carousel-item">
+      <img src="images/Luke-Papayoanou-Dylan-Staub-MAA.jpeg"
+           class="d-block mx-auto people-slide"
+           alt="Luke Papayoanou and Dylan Staub at an MAA Regional Meeting">
+
+      <div class="carousel-caption d-none d-md-block">
+        <h5>Luke Papayoanou and Dylan Staub at an MAA Regional Meeting</h5>
+        <p>Spring 2025</p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Left Arrow -->
+  <button class="carousel-control-prev"
+          type="button"
+          data-bs-target="#peopleCarousel"
+          data-bs-slide="prev">
+    <span class="custom-arrow">‹</span>
+    <span class="visually-hidden">Previous</span>
+  </button>
+
+  <!-- Right Arrow -->
+  <button class="carousel-control-next"
+          type="button"
+          data-bs-target="#peopleCarousel"
+          data-bs-slide="next">
+    <span class="custom-arrow">›</span>
+    <span class="visually-hidden">Next</span>
+  </button>
+
+</div>
+```
