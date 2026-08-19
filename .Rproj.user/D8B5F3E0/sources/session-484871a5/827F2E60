@@ -3,7 +3,7 @@
     "path": "~/Documents/McCurdy-Data-Science/_quarto.yml",
     "project_path": "_quarto.yml",
     "type": "yaml",
-    "hash": "1593694601",
+    "hash": "336645341",
     "contents": "",
     "dirty": false,
     "created": 1787128105821.0,
@@ -12,15 +12,15 @@
     "properties": {
         "source_window_id": "",
         "Source": "Source",
-        "cursorPosition": "8,29",
+        "cursorPosition": "2,2",
         "scrollLine": "0"
     },
     "folds": "",
-    "lastKnownWriteTime": 1787134600,
+    "lastKnownWriteTime": 1787136102,
     "encoding": "UTF-8",
     "collab_server": "",
     "source_window": "",
-    "last_content_update": 1787134600497,
+    "last_content_update": 1787136102781,
     "read_only": false,
     "read_only_alternatives": []
 }
