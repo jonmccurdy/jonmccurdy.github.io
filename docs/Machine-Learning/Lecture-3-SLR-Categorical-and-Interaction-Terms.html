@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>3&nbsp; Regression with Categorical Features and Interaction Terms – Machine Learning Models with R</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./Lecture-4-Multiple-Linear-Regression.html" rel="next">
+<link href="./Lecture-2-SLR-Diagnostics.html" rel="prev">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-5ccb035bea26c1e21f80f44cf7c27909.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="callout_custom.css">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./Lecture-3-SLR-Categorical-and-Interaction-Terms.html"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regression with Categorical Features and Interaction Terms</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Machine Learning Models with R</a> 
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-1-SLR-and-Interpretation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Simple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-2-SLR-Diagnostics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Simple Linear Regression Diagnostics</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-3-SLR-Categorical-and-Interaction-Terms.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regression with Categorical Features and Interaction Terms</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-4-Multiple-Linear-Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Multiple Linear Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-5-Polynomial-Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Polynomial Regression</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-6-Feature-and-Model-Selection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Feature and Model Selection</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-7-Logistic-Regression-and-Model-Assessment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Logistic Regression and Model Assessment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-8-Classification-Assessment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Classification Assessment</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-9-KNN.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">K-Nearest-Neighbors</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-10-Naive-Bayes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Naive-Bayes</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-11-Decision-Trees-Classification.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Decision Trees (Classification)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-12-Decision-Trees-Regression.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Decision Trees (Regression)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-13-Random-Forests-and-Boosting.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Random Forests and Boosting</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-14-K-Means-Clustering.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">K-Means Clustering</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-15-Neural-Networks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Neural Networks</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./Lecture-16-Principal-Component-Analysis.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Principal Component Analysis</span></span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+<div class="quarto-sidebar-footer"><div class="sidebar-footer-item">
+<p><a href="https://jonmccurdy.github.io/">← Jon McCurdy Home</a></p>
+</div></div></nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#binary-features" id="toc-binary-features" class="nav-link active" data-scroll-target="#binary-features"><span class="header-section-number">3.1</span> Binary Features</a></li>
+  <li><a href="#interpretation-of-binary-features" id="toc-interpretation-of-binary-features" class="nav-link" data-scroll-target="#interpretation-of-binary-features"><span class="header-section-number">3.2</span> Interpretation of Binary Features</a></li>
+  <li><a href="#categorical-features-with-multiple-levels" id="toc-categorical-features-with-multiple-levels" class="nav-link" data-scroll-target="#categorical-features-with-multiple-levels"><span class="header-section-number">3.3</span> Categorical Features with Multiple Levels</a></li>
+  <li><a href="#interaction-terms" id="toc-interaction-terms" class="nav-link" data-scroll-target="#interaction-terms"><span class="header-section-number">3.4</span> Interaction Terms</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Regression with Categorical Features and Interaction Terms</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Often when we are looking at a dataset we might notice that a trend is present within categorical features. We can incorporate these categorical features in our Simple Linear Regression (SLR) model with a slight modification to our model. Throughout this lecture, we will be using the <code>ggplot2</code> library along with some plotting in ggplot. While everything could be done in base R, it is sometimes a hassle to make certain plots. For those who have not experienced ggplot, I will make the code as easy to follow as possible and provide a template for you to use on other questions.</p>
+<section id="binary-features" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="binary-features"><span class="header-section-number">3.1</span> Binary Features</h2>
+<p>Let us start this lecture by creating a simple linear model that we have seen before using the <code>mpg</code> dataset (inside the <code>ggplot2</code> library). We can see that the model has a <span class="math inline">\(R^2\)</span> value of 0.587 which would indicate that it would be decent, but not great, in making predictions and describing the data. We could look at the model in more detail and notice that the coefficients are statistically significant (so we can say they are different than 0), as well as look at the diagnostic plots to confirm a linear model is appropriate for this data.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(hwy <span class="sc">~</span> displ, <span class="at">data=</span>mpg)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)<span class="sc">$</span>r.square</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.5867867</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mpg<span class="sc">$</span>displ, mpg<span class="sc">$</span>hwy, <span class="at">pch=</span><span class="dv">20</span>) <span class="co"># pch=20 makes it a solid dot</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(model, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>If we do some exploratory data analysis, we might detect that the distribution of the hwy variable looks different if we break it apart by model “year” (which can be seen using bow-and-whisker plots). Notice how the medians are slightly different, the IQR, and the skewing are different for the years. We should also notice that “year” makes more sense as a categorical factor then a quantitative value, which can be fixed fairly easily.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>mpg<span class="sc">$</span>yearf <span class="ot">&lt;-</span> <span class="fu">factor</span>(mpg<span class="sc">$</span>year)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mpg<span class="sc">$</span>yearf, mpg<span class="sc">$</span>hwy, <span class="at">xlab=</span><span class="st">"year as factor"</span>, <span class="at">ylab=</span><span class="st">"hwy mpg"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Before incorporating the categorical feature into our model, let’s quickly review our previous model. Our last model looked something like the following:</p>
+<p><span class="math display">\[y= \beta_0 + \beta_1 x + \epsilon\]</span> and the new model with the <em>binary</em> categorical feature will be: <span class="math display">\[y = \beta_0 + \beta_1x_1 + \beta_2 x_2 + \epsilon\]</span></p>
+<p>Notice how the model incorporates a <em>binary</em> categorical feature. This is because the model can only differentiate if the categorical variable is present. The categories do not necessarily have any intrinsic numeric value. So, to get around this we (R will do it for us) will create a dummy variable which will be 1 when the feature is present and 0 otherwise. This allows us to incorporate a categorical variable with 2 features using only 1 variable. To get a better idea of this, let’s build our model and look at the output:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(hwy <span class="sc">~</span> displ <span class="sc">+</span> yearf, <span class="at">data=</span>mpg)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = hwy ~ displ + yearf, data = mpg)
+
+Coefficients:
+(Intercept)        displ    yearf2008  
+     35.276       -3.611        1.402  </code></pre>
+</div>
+</div>
+</section>
+<section id="interpretation-of-binary-features" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="interpretation-of-binary-features"><span class="header-section-number">3.2</span> Interpretation of Binary Features</h2>
+<p>Interpreting this model takes a little bit more work since we are dealing with multiple lines. The intercept will tell us the average “hwy” value for 1999 cars when “displ” is 0. The coefficient <code>yearf2008</code> represents the estimated average change in “hwy” from 1999 to 2008, controlling for other features (everything else held constant). Additionally, “hwy” decreased by 3.31 mpg on average for each unit of change in “displ” regardless of year.</p>
+<p>To determine the lines for this model it will help us to write it out. We should note that the variable ``year2008” only equals 1 when looking at cars from 2008. When looking at cars from 1999 the value is 0. Notice how the intercept is the only thing that changes for this model (with the difference determined by the categorical value) and the slope remains the same.</p>
+<p><span class="math display">\[\begin{align*}
+    y &amp;= 35.276 - 3.611*\text{displ} + 1.402*\text{yearf2008} \\ \\
+    \textbf{For 1999 cars: } y&amp;= 35.276 - 3.611*\text{displ} + 1.402*0 \\
+    y &amp;= 35.276 - 3.611*\text{displ} \\ \\
+     \textbf{For 2008 cars: } y&amp;= 35.276 - 3.611*\text{displ} + 1.402*1 \\
+    y &amp;= 36.678 - 3.611*\text{displ}
+\end{align*}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mpg<span class="sc">$</span>displ, mpg<span class="sc">$</span>hwy, <span class="at">pch=</span><span class="dv">20</span>, <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"blue"</span>)[mpg<span class="sc">$</span>yearf])</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fl">35.2757</span>, <span class="sc">-</span><span class="fl">3.6110</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fl">35.2757</span> <span class="sc">+</span> <span class="fl">1.4021</span>, <span class="sc">-</span><span class="fl">3.6110</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>To do this in ggplot we will first need the <code>augment()</code> function within the <code>broom</code> library to quickly determine the fitted values. We can then use them to create our two lines. Within the command, we will tell ggplot the data we are working with and then specify the predictor variable (<span class="math inline">\(x\)</span>), the outcome variable (<span class="math inline">\(y\)</span>), and then the categorical variable (<span class="math inline">\(col\)</span>) inside of the <code>aes()</code> environment. Then we can plot the points using <code>geom_point()</code> and create a line for our model using <code>geom_line()</code>. I will not require you to know how to plot in ggplot, I am just showing you this alternative method in case it is easier for you to do. So, if these commands do not make sense please do not worry.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(broom)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>aug_mod1 <span class="ot">&lt;-</span> <span class="fu">augment</span>(model)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(aug_mod1, <span class="fu">aes</span>(<span class="at">x=</span>displ, <span class="at">y=</span>hwy, <span class="at">col=</span>yearf)) <span class="sc">+</span> </span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>((<span class="fu">aes</span>(<span class="at">y=</span>.fitted)), <span class="at">lwd=</span><span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>We can take a look at the summary of the model and interpret it (minus the meaning of the coefficients) in a similar way to how we have in the past. We can see that all of the coefficients are statistically significant.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = hwy ~ displ + yearf, data = mpg)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-7.7616 -2.5187 -0.2899  1.8701 15.5852 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  35.2757     0.7257  48.610  &lt; 2e-16 ***
+displ        -3.6110     0.1938 -18.630  &lt; 2e-16 ***
+yearf2008     1.4021     0.4998   2.806  0.00545 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.78 on 231 degrees of freedom
+Multiple R-squared:  0.6004,    Adjusted R-squared:  0.5969 
+F-statistic: 173.5 on 2 and 231 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<p>We can note that the <span class="math inline">\(R^2\)</span> value is slightly higher for this model than the original model (0.600 vs.&nbsp;0.587). This is because as we add variables to the model, the <span class="math inline">\(R^2\)</span> value will always increase. To combat over-fitting our data, we will introduce the concept of parsimony. This will penalize more features being added to the model. The Adjusted <span class="math inline">\(R^2\)</span> value will now be the metric we will want to look at when calculating how well the model describes the data when we have 2 or more features. The formula for Adjusted <span class="math inline">\(R^2\)</span> will be:</p>
+<p><span class="math display">\[\text{Adjusted }R^2 = 1 - \frac{(1-R^2)(n-1)}{n-p-1}\]</span></p>
+<p>where <span class="math inline">\(n\)</span> is the number of observations and <span class="math inline">\(p\)</span> is the number of features. When looking at the summary above, we can see the Adjusted <span class="math inline">\(R^2\)</span> value is slightly lower than the <span class="math inline">\(R^2\)</span> value, but it is higher than the original model.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(mpg<span class="sc">$</span>displ)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>adj_r2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> (<span class="dv">1</span><span class="fl">-0.6004</span>)<span class="sc">*</span>(n<span class="dv">-1</span>)<span class="sc">/</span>(n<span class="dv">-2-1</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>adj_r2</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.5969403</code></pre>
+</div>
+</div>
+</section>
+<section id="categorical-features-with-multiple-levels" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="categorical-features-with-multiple-levels"><span class="header-section-number">3.3</span> Categorical Features with Multiple Levels</h2>
+<p>We will now quickly look at an additional problem using the <code>iris</code> dataset. Within this dataset, the <code>Species</code> variable has 3 different possible values. We will first look at a basic simple linear regression model just using <code>Sepal.Length</code> and <code>Sepal.Width</code>. We can see that the model does not do a good job of explaining the variation in our data due to the low <span class="math inline">\(R^2\)</span> value. It also appears that the <code>Sepal.Length</code> is not correlated with the <code>Sepal.Width</code> at all.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Sepal.Width <span class="sc">~</span> Sepal.Length, <span class="at">data=</span>iris)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Sepal.Width ~ Sepal.Length, data = iris)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.1095 -0.2454 -0.0167  0.2763  1.3338 
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   3.41895    0.25356   13.48   &lt;2e-16 ***
+Sepal.Length -0.06188    0.04297   -1.44    0.152    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.4343 on 148 degrees of freedom
+Multiple R-squared:  0.01382,   Adjusted R-squared:  0.007159 
+F-statistic: 2.074 on 1 and 148 DF,  p-value: 0.1519</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(iris<span class="sc">$</span>Sepal.Length, iris<span class="sc">$</span>Sepal.Width, <span class="at">pch=</span><span class="dv">20</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(model, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>But, if we look more into the data we can see that the distribution of <code>Sepal.Width</code> is different for each <code>Species</code> type. Looking at the box-and-whisker plot, we can easily see the difference in the median between the three <code>Species</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(iris<span class="sc">$</span>Species, iris<span class="sc">$</span>Sepal.Width)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Before building our model with the categorical variable, we are going to reorder the levels within the dataset to make it a little more “exciting” for us. We did this so that one categorical level turns out to not be statistically significant. You can run the model without making this change and see how the output looks different (but will give us the same lines).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>iris_ex <span class="ot">&lt;-</span> iris</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>iris_ex<span class="sc">$</span>Species <span class="ot">&lt;-</span> <span class="fu">factor</span>(iris_ex<span class="sc">$</span>Species, </span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">levels=</span><span class="fu">c</span>(<span class="st">"versicolor"</span>, <span class="st">"virginica"</span>, <span class="st">"setosa"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Notice how when we have 3 categorical levels we use 2 dummy variables (so they are all “off” or one is “on” at a time). We can calculate the different models as follows:</p>
+<p><span class="math display">\[y = 0.69311 + 0.34988*\text{Sepal.Length} - 0.02412*\text{virginica} + 0.98339*\text{setosa}\]</span> <span class="math display">\[\begin{align*}
+    \textbf{Versicolor Model: } y&amp;= 0.69311 + 0.34988*\text{Sepal.Length} - 0.02412*0 + 0.98339*0 \\
+    y &amp;= 0.69311 + 0.34988*\text{Sepal.Length}\\ \\
+    \textbf{Virginica Model: } y&amp;= 0.69311 + 0.34988*\text{Sepal.Length} - 0.02412*1 + 0.98339*0 \\
+    y &amp;= 0.66899 + 0.34988*\text{Sepal.Length} \\ \\
+    \textbf{Setosa Model: } y&amp;= 0.69311 + 0.34988*\text{Sepal.Length} - 0.02412*0 + 0.98339*1 \\
+    y &amp;= 1.67650 + 0.34988*\text{Sepal.Length}
+\end{align*}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(iris_ex<span class="sc">$</span>Sepal.Length, iris_ex<span class="sc">$</span>Sepal.Width, <span class="at">pch=</span><span class="dv">20</span>, </span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"blue"</span>, <span class="st">"green"</span>)[iris_ex<span class="sc">$</span>Species])</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fl">0.69311</span>, <span class="fl">0.34988</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fl">0.69311</span> <span class="sc">-</span> <span class="fl">0.02412</span>, <span class="fl">0.34988</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="fl">0.69311</span> <span class="sc">+</span> <span class="fl">0.98339</span>, <span class="fl">0.34988</span>, <span class="at">col=</span><span class="st">"green"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-13-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Sepal.Width ~ Sepal.Length, data = iris)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-1.1095 -0.2454 -0.0167  0.2763  1.3338 
+
+Coefficients:
+             Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)   3.41895    0.25356   13.48   &lt;2e-16 ***
+Sepal.Length -0.06188    0.04297   -1.44    0.152    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.4343 on 148 degrees of freedom
+Multiple R-squared:  0.01382,   Adjusted R-squared:  0.007159 
+F-statistic: 2.074 on 1 and 148 DF,  p-value: 0.1519</code></pre>
+</div>
+</div>
+<p>We can see based on the summary of the model that not all levels are statistically significant. That means with this model the <code>Virginica</code> species intercept is not statistically different than the <code>Versicolor</code> species. But, as long as one level is statistically significant we will retain the full categorical feature. Also, notice that the Adjusted <span class="math inline">\(R^2\)</span> value of the model including the categorical variables <code>Species</code> is better than when the variable is not present (0.560 vs.&nbsp;0.014).</p>
+<p>It should be mentioned that we should only build models and interpret results like this when we are dealing with unordered factors (nominal data). Dealing with Ordinal data is a much more complicated concept, one that we could spend a whole semester on alone.</p>
+</section>
+<section id="interaction-terms" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="interaction-terms"><span class="header-section-number">3.4</span> Interaction Terms</h2>
+<p>If we remember, the categorical coefficients only impacted the intercept, as all of the lines had parallel slope. This means that the slope for the prediction variable was not impacted by the categorical factor. In our case, <code>displ</code> was not impacted by <code>year</code>. But, it would probably make sense that <code>displ</code> could vary by year (that is the slope of the lines differ based on the <code>year</code>).</p>
+<p>To implement this, we will need to introduce the idea of <strong>interactions</strong> between features. Here the relationship between one feature and outcome depends on the level of another feature. This will allow us to account for the interaction between features. To understand how we will do this in our model, let’s look at the equation for a simple linear model, a model with a categorical factor, and then finally a model with an interaction term. We will notice that the coefficient <span class="math inline">\(\beta_3\)</span> has both <span class="math inline">\(x_1\)</span> (predictor) and <span class="math inline">\(x_2\)</span> (categorical factor) present:</p>
+<p><span class="math display">\[\begin{align*}
+    \textbf{Basic Model: }y&amp;= \beta_0 + \beta_1 x + \epsilon \\
+    \textbf{Model with Categorical Feature: }y&amp; = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \epsilon \\
+    \textbf{Model with Interaction Term: }y&amp; = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 x_1 x_2 + \epsilon
+\end{align*}\]</span></p>
+<p>If we look at the model above, we can see that <span class="math inline">\(\beta_2x_2\)</span> will alter the intercept and <span class="math inline">\(\beta_3 x_1 x_2\)</span> will alter the slope, as <span class="math inline">\(x_2\)</span> will either be 0 or 1. The model could be expanded to allow for a categorical level with additional features. The “math” to figure out all of the linear equations is shown below. Building the model in R will be exactly the same, except for now we will use a colon to specify the variables which might be interacting with each other.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>mpg<span class="sc">$</span>yearf <span class="ot">&lt;-</span> <span class="fu">factor</span>(mpg<span class="sc">$</span>year)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(hwy <span class="sc">~</span> displ <span class="sc">+</span> yearf <span class="sc">+</span> displ<span class="sc">:</span>yearf, <span class="at">data=</span>mpg)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = hwy ~ displ + yearf + displ:yearf, data = mpg)
+
+Coefficients:
+    (Intercept)            displ        yearf2008  displ:yearf2008  
+        35.7922          -3.7684           0.3445           0.3052  </code></pre>
+</div>
+</div>
+<p>In order to interpret the model, it will help to write it out. Remember that ``yearf2008” equals 1 only when we are looking at the cars from 2008. Notice how in this case both the slope and coefficient are different between models (math shown below): <span class="math display">\[\begin{align*}
+    \textbf{General Model:} \\
+    y &amp;= \beta_0 + \beta_1 \cdot \text{displ} + \beta_2 \cdot \text{yearf2008} + \beta_3 \cdot\text{displ}\cdot\text{yearf2008} \\ \\
+    \textbf{For 1999 cars:} \\
+    y &amp;= 35.7922 - 3.7684 \cdot \text{displ} + 0.3445 \cdot 0 + 0.3052 \cdot\text{displ}\cdot0 \\
+    y &amp;= 35.7922 - 3.7684 \cdot \text{displ} \\ \\
+    \textbf{For 2008 cars:} \\
+     y &amp;= 35.7922 - 3.7684 \cdot \text{displ} + 0.3445 \cdot 1 + 0.3052 \cdot\text{displ}\cdot1 \\
+     y &amp;= (35.7922 + 0.3445) + (-3.7684 + 0.3052) \cdot\text{displ} \\
+     y &amp;= 36.1367 -3.4632 \cdot\text{displ}
+\end{align*}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(mpg<span class="sc">$</span>displ, mpg<span class="sc">$</span>hwy, <span class="at">pch=</span><span class="dv">20</span>, <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"blue"</span>)[mpg<span class="sc">$</span>yearf])</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">a=</span><span class="fl">35.7922</span>, <span class="at">b=</span> <span class="sc">-</span><span class="fl">3.7674</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">a=</span><span class="fl">35.7922</span> <span class="sc">+</span> <span class="fl">0.3445</span>, <span class="at">b=</span> <span class="sc">-</span><span class="fl">3.7684+0.3052</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">lwd=</span><span class="dv">2</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>If we remember back to the previous lecture, both lines were parallel and only differed with their intercept value. For this visualization, we can see that the <code>displ</code> variable affects the <code>hwy</code> outcome slightly differently based on the <code>year</code> factor.</p>
+<p>We can look at the summary of the model and interpret it in a similar way to how we have been. Looking at the coefficients, it appears that only the intercept and the slope are statistically significant. For this model, neither the categorical factor nor the interaction term are statistically significant. This means that we do not think they are necessarily helpful in explaining our model. Note though that the categorical factor was significant when we did not have the interaction term present. Also note that the <span class="math inline">\(R^2\)</span> value increased (as it always will when we add more terms to the model) but the Adjusted <span class="math inline">\(R^2\)</span> dropped slightly compared the the Adjusted <span class="math inline">\(R^2\)</span> of the model in the previous lecture. Because of this, we might decide to drop the interaction term since it does not add much to the model (and we will always prefer a simpler model to a more complex model if possible).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = hwy ~ displ + yearf + displ:yearf, data = mpg)
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-7.8595 -2.4360 -0.2103  1.6037 15.3677 
+
+Coefficients:
+                Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)      35.7922     0.9794  36.546   &lt;2e-16 ***
+displ            -3.7684     0.2788 -13.517   &lt;2e-16 ***
+yearf2008         0.3445     1.4353   0.240    0.811    
+displ:yearf2008   0.3052     0.3882   0.786    0.433    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.784 on 230 degrees of freedom
+Multiple R-squared:  0.6015,    Adjusted R-squared:  0.5963 
+F-statistic: 115.7 on 3 and 230 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<p>Let’s now take a look at the <code>iris</code> dataset and build a similar model to the one we did in the previous lecture. Only now, we will include the interaction term to see if the relationship between <code>Sepal.Length</code> and <code>Sepal.Width</code> is affected by the <code>Species</code> type.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>iris_ex <span class="ot">&lt;-</span> iris</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>iris_ex<span class="sc">$</span>Species <span class="ot">&lt;-</span> <span class="fu">factor</span>(iris_ex<span class="sc">$</span>Species, </span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                          <span class="at">levels=</span><span class="fu">c</span>(<span class="st">"versicolor"</span>, <span class="st">"virginica"</span>, <span class="st">"setosa"</span>))</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>model <span class="ot">&lt;-</span> <span class="fu">lm</span>(Sepal.Width <span class="sc">~</span> Sepal.Length <span class="sc">+</span> Species <span class="sc">+</span> Sepal.Length<span class="sc">:</span>Species, </span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">data=</span>iris_ex)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>model</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Sepal.Width ~ Sepal.Length + Species + Sepal.Length:Species, 
+    data = iris_ex)
+
+Coefficients:
+                  (Intercept)                   Sepal.Length  
+                      0.87215                        0.31972  
+             Speciesvirginica                  Speciessetosa  
+                      0.57416                       -1.44158  
+Sepal.Length:Speciesvirginica     Sepal.Length:Speciessetosa  
+                     -0.08783                        0.47881  </code></pre>
+</div>
+</div>
+<p>Below we can see how we can determine the equations for all three <code>Species</code> levels. I am abbreviating <code>Sepal.Length</code> as SL for space reasons: <span class="math display">\[\begin{align*}
+    &amp;\textbf{General Model:} \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_2 \cdot \text{virginica} + \beta_3 \cdot\text{setosa} + \beta_4 \cdot \text{SL} \cdot \text{virginica} + \beta_5 \cdot \text{SL} \cdot \text{setosa} \\ \\
+    &amp;\textbf{Versicolor Model:} \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_2 \cdot 0 + \beta_3 \cdot 0 + \beta_4 \cdot \text{SL} \cdot 0 + \beta_5 \cdot \text{SL} \cdot 0 \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} \\
+    &amp;y = 0.87215 + 0.31972 \cdot \text{SL} \\ \\
+    &amp;\textbf{Virginica Model:} \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_2 \cdot 1 + \beta_3 \cdot 0 + \beta_4 \cdot \text{SL} \cdot 1 + \beta_5 \cdot \text{SL} \cdot 0 \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_2 + \beta_4 \cdot \text{SL}  \\
+    &amp;y = (\beta_0 + \beta_2) + (\beta_1 + \beta_4) \cdot \text{SL} \\
+    &amp;y = (0.87215 + 0.57416) + (0.31972 - 0.08783) \cdot \text{SL}  \\
+    &amp;y =  1.44631 + 0.23189 \cdot \text{SL}  \\ \\
+    &amp;\textbf{Setosa Model:} \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_2 \cdot 0 + \beta_3 \cdot 1 + \beta_4 \cdot \text{SL} \cdot 0 + \beta_5 \cdot \text{SL} \cdot 1 \\
+    &amp;y = \beta_0 + \beta_1 \cdot \text{SL} + \beta_3 + \beta_5 \cdot \text{SL} \\
+    &amp;y = (\beta_0 + \beta_3) + (\beta_1 + \beta_5) \cdot \text{SL} \\
+    &amp;y = (0.87215 - 1.44158) + (0.31972 + .47881) \cdot \text{SL} \\
+    &amp;y = -0.56943 + 0.79853 \cdot \text{SL}
+\end{align*}\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(iris_ex<span class="sc">$</span>Sepal.Length, iris_ex<span class="sc">$</span>Sepal.Width, <span class="at">pch=</span><span class="dv">20</span>, </span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>     <span class="at">col=</span><span class="fu">c</span>(<span class="st">"red"</span>, <span class="st">"blue"</span>, <span class="st">"green"</span>)[iris_ex<span class="sc">$</span>Species])</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">a=</span> <span class="fl">0.87215</span>, <span class="at">b=</span><span class="fl">0.31972</span>, <span class="at">col=</span><span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">a=</span> <span class="fl">0.87215</span> <span class="sc">+</span> <span class="fl">0.57416</span>, <span class="at">b=</span><span class="fl">0.31972</span> <span class="sc">-</span><span class="fl">0.08783</span>, <span class="at">col=</span><span class="st">"blue"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">a=</span> <span class="fl">0.87215</span> <span class="sc">-</span> <span class="fl">1.44158</span>, <span class="at">b=</span><span class="fl">0.31972</span> <span class="sc">+</span> <span class="fl">0.47881</span>, <span class="at">col=</span><span class="st">"green"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-19-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Looking at the visualization above, we can see that the <code>Sepal.Length</code> and <code>Sepal.Width</code> have different relationships between the two variables depending on the <code>Species</code> type. Looking at the summary below, we can see that one of the interaction terms is highly significant (meaning we should probably keep this term in our model). Additionally, a categorical factor term is also significant. If it was not significant then we would still want to keep it since the interaction term is significant. Also, we can notice that this model has a slightly higher Adjusted <span class="math inline">\(R^2\)</span> value than our model without the interaction term.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Sepal.Width ~ Sepal.Length + Species + Sepal.Length:Species, 
+    data = iris_ex)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-0.72394 -0.16327 -0.00289  0.16457  0.60954 
+
+Coefficients:
+                              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)                    0.87215    0.44906   1.942 0.054072 .  
+Sepal.Length                   0.31972    0.07537   4.242 3.95e-05 ***
+Speciesvirginica               0.57416    0.60466   0.950 0.343926    
+Speciessetosa                 -1.44158    0.71304  -2.022 0.045056 *  
+Sepal.Length:Speciesvirginica -0.08783    0.09708  -0.905 0.367128    
+Sepal.Length:Speciessetosa     0.47881    0.13365   3.582 0.000465 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.2723 on 144 degrees of freedom
+Multiple R-squared:  0.6227,    Adjusted R-squared:  0.6096 
+F-statistic: 47.53 on 5 and 144 DF,  p-value: &lt; 2.2e-16</code></pre>
+</div>
+</div>
+<p>Below we can see how both plots can be replicated in <code>ggplot</code>. Note that it only plots the linear model (with interactions) for us, it does not specify what the model is. To understand the model, we will need to know how to interpret the results of the summary (and calculate the equation ourselves!).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(mpg, <span class="fu">aes</span>(<span class="at">x=</span>displ, <span class="at">y=</span>hwy, <span class="at">col=</span>yearf)) <span class="sc">+</span> </span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method=</span><span class="st">"lm"</span>, <span class="at">se=</span><span class="cn">FALSE</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(iris, <span class="fu">aes</span>(<span class="at">x=</span>Sepal.Length, <span class="at">y=</span>Sepal.Width, <span class="at">col=</span>Species)) <span class="sc">+</span> </span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>() <span class="sc">+</span> </span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method=</span><span class="st">"lm"</span>, <span class="at">se=</span><span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Lecture-3-SLR-Categorical-and-Interaction-Terms_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./Lecture-2-SLR-Diagnostics.html" class="pagination-link" aria-label="Simple Linear Regression Diagnostics">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Simple Linear Regression Diagnostics</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./Lecture-4-Multiple-Linear-Regression.html" class="pagination-link" aria-label="Multiple Linear Regression">
+        <span class="nav-page-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Multiple Linear Regression</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
