@@ -92,12 +92,12 @@
 /* ===== Base row colors (non-hover) ===== */
 
 .chapter-resources-header {
-  background-color: #dce6ff;  /* Lecture row (blue) */
+  background-color: #fdf5d2;  /* Lecture row (blue) */
 }
 
 .chapter-resources-grid > div:nth-child(1),
 .chapter-resources-grid > div:nth-child(2) {
-  background-color: #fdf5d2;  /* In-Class (cream) */
+  background-color: #dce6ff;  /* In-Class (cream) */
 }
 
 .chapter-resources-grid > div:nth-child(3),
